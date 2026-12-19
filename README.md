@@ -1,5 +1,7 @@
 # andes-space-labs (AURA-7)
 
+[![CI](https://github.com/felix-pastorc/andes-space-labs/actions/workflows/ci.yml/badge.svg)](https://github.com/felix-pastorc/andes-space-labs/actions/workflows/ci.yml)
+
 **AURA-7** es un tablero interactivo de soporte preventivo **no diagnóstico** para el monitoreo de salud, radiación, cognición y ritmos circadianos durante misiones espaciales de 180 días. Desarrollado por **Andes Space Labs** para el **NASA Space Apps Challenge 2026** (*Create Health Monitoring Software for Astronauts on Space Missions*).
 
 > **Aviso de alcance clínico:** Todas las alertas, correlaciones y recomendaciones se basan en umbrales y registros verificados de **NASA HRP** y **CSA**. No constituyen un diagnóstico médico ni reemplazan la evaluación de los *Flight Surgeons*.
@@ -18,7 +20,7 @@
 
 ## Módulos de la aplicación (7 vistas)
 
-La interfaz se organiza en siete módulos en `src/components/modules/`, acompañados de cabecera con reloj/latencia (`TopEarthHeader`), navegación lateral responsiva (`SidebarNav`), simulador temporal de 180 días (`BottomMissionSimulator`), modal de paquete CCSDS asíncrono a Houston (`EarthSyncPacketModal`), proyección GIF contextual (`ShipSimulationProjection`) y el copiloto `SproutBot` (`SproutBotHero`, `SproutBotFloatingWidget`, `SproutBotAvatarSvg`):
+La interfaz se organiza en siete módulos en `src/components/modules/`, acompañados de cabecera con reloj/latencia (`TopEarthHeader`), navegación lateral responsiva (`SidebarNav`), simulador temporal de 180 días (`BottomMissionSimulator`), modal de paquete CCSDS asíncrono a Houston (`EarthSyncPacketModal`) y el copiloto `SproutBot` (`SproutBotHero`, `SproutBotFloatingWidget`, `SproutBotAvatarSvg`):
 
 1. **Dashboard (`1_DashboardOverview.jsx`):** `SproutBotHero`, puntaje de preparación (`Readiness Score` 0–100 %) con delta respecto al día anterior, conteo semafórico (`Optimal`, `Warning`, `Critical`) y alertas activas trazables con enlaces directos.
 2. **Health & Trends (`2_HealthTrendsModule.jsx`):** gráficos SVG interactivos de los 6 biomarcadores en 4 ventanas temporales (`1d`, `7d`, `30d`, `180d`) con líneas de umbral clínico y diferenciación entre historial y futuro proyectado.
@@ -90,6 +92,31 @@ El simulador inferior permite recorrer los días 1–180 (manualmente o con repr
 
 ---
 
+## Arquitectura
+
+El flujo de datos se ejecuta íntegramente en el navegador desde las fuentes estáticas y sobrescrituras en vivo hasta los servicios de evaluación y la interfaz React:
+
+```mermaid
+flowchart LR
+    T["astronaut_telemetry_180d.json"] --> S
+    K["unified_nasa_csa_kb.json"] --> S
+    L["liveDemoOverrides (Módulo 5)"] --> S
+
+    subgraph S["Lógica y utilidades"]
+        EV["src/services/evaluationEngine.js"]
+        HS["src/services/historyService.js"]
+        PI["src/services/psychologicalInferenceEngine.js"]
+        CT["src/utils/circadianThemes.js"]
+    end
+
+    S --> APP["src/App.jsx"]
+    APP --> G["Globales (TopEarthHeader, SidebarNav, BottomMissionSimulator, EarthSyncPacketModal)"]
+    APP --> C["Sprout-Bot (src/components/copilot/)"]
+    APP --> M["7 Módulos (src/components/modules/)"]
+```
+
+---
+
 ## Estructura del proyecto
 
 ```text
@@ -99,9 +126,9 @@ src/
 ├── index.css           # Estilos base, transiciones circadianas y animaciones AmI
 ├── components/
 │   ├── copilot/        # Avatar SVG, tarjeta Hero y widget flotante de Sprout-Bot
-│   ├── global/         # Cabecera, menú lateral, simulador 180d, modal CCSDS y proyección GIF
+│   ├── global/         # Cabecera, menú lateral, simulador 180d y modal CCSDS
 │   └── modules/        # Los 7 módulos funcionales del panel AURA-7
-├── data/               # Telemetría 180d, KB NASA HRP/CSA (52 registros) y GIFs (gift/)
+├── data/               # Telemetría 180d y KB NASA HRP/CSA (52 registros)
 ├── services/           # Evaluación clínica, inferencia psicológica e historial
 └── utils/              # Temas circadianos Day / Sunset / Night
 ```
@@ -124,11 +151,15 @@ npm run build
 npm run preview
 ```
 
-También incluye la tarea de VS Code **`Iniciar proyecto Vite`** en `.vscode/tasks.json`, que ejecuta `npm run dev -- --host 0.0.0.0`.
-
 ---
 
 ## Transparencia de datos y limitaciones
 
-- **Datos simulados de perfil:** en el Módulo 7 (`7_MultiDeviceEcosystem.jsx`), `CREW_PROFILE` (*Cmdr. Elena Ríos*) y `EMOTIONAL_CALENDAR` son datos de demostración simulados, independientes del JSON auditado.
-- **Sin backend ni persistencia remota:** el estado (`selectedDay`, `circadianMode`, `liveDemoOverrides`) se gestiona en memoria en el cliente; la transmisión CCSDS a Houston MCC es una simulación visual sin peticiones de red.
+- **Datos simulados de perfil:** en el Módulo 7 (`7_MultiDeviceEcosystem.jsx`), `CREW_PROFILE` (*Cmdr. Elena Ríos*) y `EMOTIONAL_CALENDAR` son datos de demostración simulados en cliente, independientes del JSON auditado.
+- **SPA preventiva no diagnóstica sin backend:** aplicación 100 % frontend sin persistencia en servidor; el estado (`selectedDay`, `circadianMode`, `liveDemoOverrides`) se gestiona en memoria en el cliente y la transmisión CCSDS a Houston MCC es una simulación visual sin peticiones de red.
+
+---
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Consulta [LICENSE](LICENSE) para más detalles.
