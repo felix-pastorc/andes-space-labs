@@ -4,6 +4,8 @@
 
 **AURA-7** es un tablero interactivo de soporte preventivo **no diagnóstico** para el monitoreo de salud, radiación, cognición y ritmos circadianos durante misiones espaciales de 180 días. Desarrollado por **Andes Space Labs** para el **NASA Space Apps Challenge 2026** (*Create Health Monitoring Software for Astronauts on Space Missions*).
 
+Demo en vivo: https://andes-space-labs.vercel.app
+
 > **Aviso de alcance clínico:** Todas las alertas, correlaciones y recomendaciones se basan en umbrales y registros verificados de **NASA HRP** y **CSA**. No constituyen un diagnóstico médico ni reemplazan la evaluación de los *Flight Surgeons*.
 
 ---
